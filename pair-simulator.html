@@ -715,9 +715,15 @@ function waitlistCard() {
     if (hp.value || Date.now() - shownAt < 2500) { st.textContent = 'You are on the list.'; go.disabled = true; return; }   // bot traps: filled honeypot or instant submit; sends nothing
     if (!CONFIG.waitlistEndpoint) { st.textContent = 'Waitlist is not connected in this build, so nothing was sent.'; return; }
     try {
-      await fetch(CONFIG.waitlistEndpoint, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email: email.value, city: city.value, gender_self_id: g.value, status: rel.value, attribution: depth > 0 ? 'share' : 'seed', variant: variant})});
-      track('waitlist_signup', {gender_self_id: g.value, age_bucket: a.value, variant: variant, ref_depth: depth}); st.textContent = 'You are on the list.'; go.disabled = true;
-    } catch (e) { st.textContent = 'Could not reach the server. Try again.'; }
+      var wr = await fetch(CONFIG.waitlistEndpoint, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email: email.value, city: city.value, gender_self_id: g.value, status: rel.value, attribution: depth > 0 ? 'share' : 'seed', variant: variant})});
+      if (!wr.ok) throw new Error(wr.status === 429 ? 'busy' : 'http');
+      var wj = {}; try { wj = await wr.json(); } catch (x) { wj = {}; }
+      go.disabled = true; st.textContent = '';
+      if (wj.existing) { st.textContent = 'That email is already on the list. To remove it, use your saved delete code on the Privacy page.'; return; }
+      track('waitlist_signup', {gender_self_id: g.value, age_bucket: a.value, variant: variant, ref_depth: depth});
+      st.appendChild(document.createTextNode('You are on the list. '));
+      if (wj.deleteCode) { st.appendChild(document.createTextNode('Save this code to delete your entry later (shown once): ')); st.appendChild(el('code', {text: wj.deleteCode})); st.appendChild(document.createTextNode(' Delete it any time from the Privacy page.')); }
+    } catch (e) { st.textContent = e.message === 'busy' ? 'Too many requests right now. Try again in a minute.' : 'Could not reach the server. Try again.'; }
   });
   var title = el('strong', {text: 'Coming soon: a free-to-chat dating app'}), blurb = el('p', {class: 'small', text: 'Matching, replies and voice notes will always be free. Email is used only to tell you when it opens in your city.'});
   rel.addEventListener('change', function () {

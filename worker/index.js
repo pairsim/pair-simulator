@@ -1,6 +1,6 @@
 // Pair Simulator Worker. Stores NO traits, genotypes, heights, free text, IPs or link payloads.
 // Routes: POST /events, POST /waitlist, POST /revoke, GET /revoke/:linkId
-const TOKEN = /^[A-Za-z0-9_-]{8,32}$/, VARIANTS = ['A', 'B', 'C'], MAX_BODY = 2048, TTL = 7 * 24 * 3600;
+const TOKEN = /^[A-Za-z0-9_-]{8,32}$/, VARIANTS = ['A', 'B', 'C'], MAX_BODY = 2048, TTL = 7 * 24 * 3600, RETAIN = 365 * 24 * 3600;
 const enums = (...v) => (x) => v.includes(x), depth = (x) => /^[0-9]$/.test(String(x)), slug = (x) => /^[a-z0-9_-]{1,20}$/.test(x);
 const GENDER = enums('f', 'm', 'nb', 'undisclosed');
 // Event allowlist. Keep in sync with PS.EVENTS in pair-simulator.html (test/test.js checks the names match).
@@ -41,7 +41,7 @@ export default {
         const id = decodeURIComponent(path.slice(8));
         return TOKEN.test(id) ? json({ revoked: (await env.REVOKED.get('rv:' + id)) !== null }, 200, cors) : json({ error: 'bad_id' }, 400, cors);
       }
-      if (req.method !== 'POST' || !['/events', '/waitlist', '/revoke'].includes(path)) return json({ error: 'not_found' }, 404, cors);
+      if (req.method !== 'POST' || !['/events', '/waitlist', '/waitlist/delete', '/revoke'].includes(path)) return json({ error: 'not_found' }, 404, cors);
       const text = await req.text();
       if (text.length > MAX_BODY) return json({ error: 'too_large' }, 413, cors);
       let b; try { b = JSON.parse(text); } catch { return json({ error: 'bad_json' }, 400, cors); }
@@ -52,8 +52,22 @@ export default {
       }
       if (path === '/waitlist') {
         const w = cleanWaitlist(b); if (!w) return json({ error: 'rejected' }, 400, cors);
-        await env.WAITLIST.put('wl:' + w.email, JSON.stringify(w));
-        return json({ ok: true }, 201, cors);
+        const key = 'wl:' + w.email;
+        // Never overwrite: otherwise anyone could replace a stored entry (and its delete code) by signing up with someone else's email.
+        if ((await env.WAITLIST.get(key)) !== null) return json({ ok: true, existing: true }, 200, cors);
+        const code = b64u(crypto.getRandomValues(new Uint8Array(24)));   // shown once to the person; only its hash is stored
+        w.del = await linkIdFor(code);
+        await env.WAITLIST.put(key, JSON.stringify(w), { expirationTtl: RETAIN });   // entries expire after 12 months
+        return json({ ok: true, deleteCode: code }, 201, cors);
+      }
+      if (path === '/waitlist/delete') {
+        const email = String((b && b.email) || '').trim().toLowerCase(), code = (b && b.code), key = 'wl:' + email;
+        if (email.length > 254 || typeof code !== 'string' || code.length > 64) return json({ error: 'forbidden' }, 403, cors);
+        let rec = null; try { rec = JSON.parse(await env.WAITLIST.get(key)); } catch { rec = null; }
+        // Same answer for "no such entry" and "wrong code" so this cannot be used to test whether an email is signed up.
+        if (!rec || !rec.del || (await linkIdFor(code)) !== rec.del) return json({ error: 'forbidden' }, 403, cors);
+        await env.WAITLIST.delete(key);
+        return json({ ok: true }, 200, cors);
       }
       // linkId must equal the first 22 chars of base64url(SHA-256(revokeToken)); the token never travels in the link.
       if (!TOKEN.test((b && b.linkId) || '') || typeof b.revokeToken !== 'string' || b.revokeToken.length > 64) return json({ error: 'bad_id' }, 400, cors);
