@@ -17,7 +17,8 @@ const sum = a => a.reduce((x, y) => x + y, 0);
   await t('IRIS_EUR frequencies in logic equal the core\'s', () => { const m = /var IRIS_EUR = (\{[^}]*\})/.exec(coreInPage)[1]; assert.deepEqual(T.EUR, new Function('return ' + m.replace(/(\w+):/g, '"$1":'))()); });
   await t('cited PMIDs are numbers or explicitly null; unverified flags exist for unchecked directions', () => {
     Object.values(T.CITE).flat().forEach(c => assert.ok(c.pmid === null || Number.isInteger(c.pmid)));
-    ['earwax', 'lactose', 'hairthick', 'haircurl', 'height'].forEach(id => assert.ok(T.TRAITS.find(x => x.id === id).unverified.length > 0, id)); });
+    ['lactose', 'hairthick', 'haircurl', 'height'].forEach(id => assert.ok(T.TRAITS.find(x => x.id === id).unverified.length > 0, id));
+    const fx = JSON.parse(rd('test/fixtures/ncbi-constants.json')).snps.rs17822931.placements; assert.equal(fx[37].ref, 'C'); assert.equal(fx[38].ref, 'C'); assert.equal(T.TRAITS.find(x => x.id === 'earwax').allele.risk, 'T'); assert.equal(T.TRAITS.find(x => x.id === 'earwax').unverified.length, 0); });
   await t('pinning: max 3, toggles off, pinned cards come first in pin order', async () => {
     let p = []; ['earwax', 'eye', 'height', 'lactose'].forEach(id => { p = T.togglePin(p, id); }); assert.deepEqual(p, ['earwax', 'eye', 'height']);
     p = T.togglePin(p, 'eye'); assert.deepEqual(p, ['earwax', 'height']);
