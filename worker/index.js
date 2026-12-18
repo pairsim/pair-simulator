@@ -35,6 +35,8 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(req.url).pathname.replace(/\/+$/, '');
     try {
+      // Rate limit (Workers Rate Limiting binding, wrangler.toml). The IP is only the counter key held by Cloudflare's limiter; this code never stores or logs it.
+      if (env.LIMITER && !(await env.LIMITER.limit({ key: req.headers.get('cf-connecting-ip') || 'unknown' })).success) return json({ error: 'rate_limited' }, 429, cors);
       if (req.method === 'GET' && path.startsWith('/revoke/')) {
         const id = decodeURIComponent(path.slice(8));
         return TOKEN.test(id) ? json({ revoked: (await env.REVOKED.get('rv:' + id)) !== null }, 200, cors) : json({ error: 'bad_id' }, 400, cors);

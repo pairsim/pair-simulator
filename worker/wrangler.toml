@@ -1,4 +1,4 @@
-# NOT deployed. Before `npx wrangler deploy`:
+# Deployed. KV namespaces were created with:
 #   npx wrangler kv namespace create WAITLIST   -> paste id below
 #   npx wrangler kv namespace create REVOKED    -> paste id below
 # Do not enable request logging of bodies. The code never reads or stores IP addresses.
@@ -7,16 +7,22 @@ main = "index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-ALLOWED_ORIGIN = "https://REPLACE-WITH-YOUR-PAGE-ORIGIN"   # exact origin of the hosted page, no trailing slash
+ALLOWED_ORIGIN = "https://pairsim.github.io"   # exact origin of the hosted page, no trailing slash
 
 [[kv_namespaces]]
 binding = "WAITLIST"
-id = "REPLACE_WITH_WAITLIST_KV_ID"
+id = "9c544bdce42b469aba4eb56dd9504511"
 
 [[kv_namespaces]]
 binding = "REVOKED"
-id = "REPLACE_WITH_REVOKED_KV_ID"
+id = "84e1de7ae66a4870a0d458cf11148b4c"
 
 [[analytics_engine_datasets]]
 binding = "EVENTS"
 dataset = "pair_simulator_events"
+
+# 30 requests per 60 s per client IP, across all routes. (WAF rate-limit rules need a domain on Cloudflare; this binding does not.)
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }

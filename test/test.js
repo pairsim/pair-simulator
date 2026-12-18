@@ -116,6 +116,11 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
     clock += 7 * 24 * 3600 * 1000 + 1; assert.deepEqual(await (await call('GET', '/revoke/' + id)).json(), {revoked: false}); // expired with the link
     assert.equal((await call('GET', '/revoke/a')).status, 400); });
   await t('makeShare id is the hash of the secret and the token is not in the link', async () => { const s = await PS.makeShare({g: {}}); assert.equal(await PS.linkIdFor(s.token), s.id); assert(!s.fragment.includes(s.token)); });
+  await t('worker rate limit: denied -> 429, nothing written; key is a string; OPTIONS not limited', async () => {
+    const keys = [], e2 = Object.assign({}, env, {LIMITER: {async limit(o) { keys.push(o.key); return {success: false}; }}, WAITLIST: kv(), REVOKED: kv()});
+    const r = await W.default.fetch(new Request('https://w.example/waitlist', {method: 'POST', headers: {'cf-connecting-ip': '203.0.113.9'}, body: JSON.stringify({email: 'a@b.co', variant: 'A'})}), e2);
+    assert.equal(r.status, 429); assert.equal(e2.WAITLIST.m.size, 0); assert.equal(typeof keys[0], 'string');
+    const o = await W.default.fetch(new Request('https://w.example/events', {method: 'OPTIONS'}), e2); assert.equal(o.status, 204); assert.equal(keys.length, 1); });
   await t('worker CORS + unknown routes', async () => { const o = await call('OPTIONS', '/events'); assert.equal(o.status, 204); assert.equal(o.headers.get('access-control-allow-origin'), 'https://x.example'); assert.equal((await call('GET', '/events')).status, 404); assert.equal((await call('POST', '/nope', {})).status, 404); });
   Date.now = realNow;
   await t('page wiring: ps-api meta, https-only, endpoints, no pixels', () => {
