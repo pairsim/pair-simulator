@@ -13,7 +13,7 @@ var GENE = {rs12913832: 'HERC2', rs1800407: 'OCA2', rs12896399: 'SLC24A4', rs168
 // PMIDs below were each checked against NCBI PubMed (title read) on 2026-12-18. null = could not be found/verified.
 var CITE = {
   eye: [{pmid: 17952075, text: 'Sulem 2007, Nat Genet: hair, eye and skin pigmentation in Europeans'}, {pmid: null, text: 'IrisPlex (Walsh 2011) and Liu 2009: PubMed id not verified'}],
-  earwax: [{pmid: 16444273, text: 'Yoshiura 2006, Nat Genet: ABCC11 SNP determines earwax type'}],
+  earwax: [{pmid: 16444273, text: 'Yoshiura 2006, Nat Genet: ABCC11 538G>A (rs17822931); AA = dry, GA and GG = wet. ABCC11 is read on the opposite strand, so on the plus-strand letters this page uses, T = dry (dbSNP reference allele is C, matching the paper\'s 538G). Direction checked 2026-12-18.'}],
   lactose: [{pmid: 11788828, text: 'Enattah 2002, Nat Genet: variant associated with adult-type hypolactasia (European; other variants exist elsewhere)'}],
   hairthick: [{pmid: 23415220, text: 'Kamberov 2013, Cell: EDAR 370A variant and hair/other traits (mouse model)'}],
   haircurl: [{pmid: 19896111, text: 'Medland 2009, Am J Hum Genet: TCHH variants and straight hair in Europeans'}],
@@ -23,7 +23,7 @@ var TRAITS = [
   {id: 'eye', title: 'Eye colour', kind: 'polygenic', markers: ['rs12913832', 'rs1800407', 'rs12896399', 'rs16891982', 'rs1393350', 'rs12203592'], unverified: [],
    plain: 'Mostly one switch near HERC2 (rs12913832) that controls how much pigment OCA2 makes, plus five smaller modifiers. Odds come from the published IrisPlex model, which was trained on Dutch/European samples. Linkage note: OCA2 and HERC2 sit next to each other on chromosome 15.',
    model: 'Multinomial logit (blue / intermediate / brown) over allele counts of 6 SNPs. Child count distributions come from the two parents\' gametes; probabilities are averaged over all count combinations.'},
-  {id: 'earwax', title: 'Earwax type', kind: 'recessive', markers: ['rs17822931'], allele: {risk: 'T', label: 'dry'}, unverified: ['allele direction not re-checked against the paper text in this build'],
+  {id: 'earwax', title: 'Earwax type', kind: 'recessive', markers: ['rs17822931'], allele: {risk: 'T', label: 'dry'}, unverified: [],
    plain: 'One letter in ABCC11. Two copies of the T allele give dry earwax; one copy makes you a carrier who still has wet earwax.',
    model: 'Single locus, recessive. Mendelian cross of parental gametes.'},
   {id: 'lactose', title: 'Milk digestion (adult)', kind: 'recessive', markers: ['rs4988235'], allele: {risk: 'G', label: 'not persistent'}, unverified: ['allele direction not re-checked against the paper text in this build', 'covers the common European variant only'],
