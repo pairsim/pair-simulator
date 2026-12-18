@@ -6,7 +6,7 @@ A single-file web tool: two people each load a raw DNA file (23andMe, AncestryDN
 - The raw DNA file is read in your browser and never uploaded.
 - Sharing creates a link whose `#fragment` holds an AES-GCM encrypted copy of the sender's derived result and the key. Fragments are not sent to servers. Anyone who has the full link can open that result, so send it only to the person you mean.
 - Revoking a link stops it opening on this page. It cannot un-share a link someone already copied.
-- Optional analytics and the waitlist are off unless a Worker URL is set in the `ps-api` meta tag. When on, the Worker accepts only an allowlist of event names plus random anonymous tokens, and never stores traits, genotypes, heights or free text.
+- Optional analytics, the waitlist and link revocation use the Worker named in the `ps-api` meta tag (empty means nothing is sent). When on, the Worker accepts only an allowlist of event names plus random anonymous tokens, and never stores traits, genotypes, heights or free text.
 
 Operated by pairsim. Report security issues privately through this repository's Security tab (see `SECURITY.md`).
 
