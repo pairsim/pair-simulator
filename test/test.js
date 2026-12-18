@@ -105,6 +105,11 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
     assert.equal(r.status, 201); const v = JSON.parse(await env.WAITLIST.get('wl:pat@example.com')); assert.deepEqual(Object.keys(v).sort(), ['at', 'attribution', 'city', 'del', 'email', 'gender', 'status', 'variant']); assert.equal(v.gender, 'f'); assert.equal(v.attribution, 'share'); assert.equal(v.status, 'single');
     assert.equal((await call('POST', '/waitlist', {email: 'nope', variant: 'A'})).status, 400);
     await call('POST', '/waitlist', {email: 'q@example.com', city: '<script>', gender_self_id: 'zzz', attribution: 'x', variant: 'A'}); const q = JSON.parse(await env.WAITLIST.get('wl:q@example.com')); assert.equal(q.city, ''); assert.equal(q.gender, 'undisclosed'); assert.equal(q.attribution, 'seed'); });
+  await t('worker waitlist export: right code returns the stored fields without the code hash, wrong code or unknown email 403', async () => {
+    const r = await call('POST', '/waitlist', {email: 'ex@example.com', variant: 'A', city: 'Austin'}); const j = await r.json();
+    assert.equal((await call('POST', '/waitlist/export', {email: 'ex@example.com', code: 'y'.repeat(32)})).status, 403); assert.equal((await call('POST', '/waitlist/export', {email: 'none@example.com', code: j.deleteCode})).status, 403);
+    const ok = await call('POST', '/waitlist/export', {email: 'EX@example.com', code: j.deleteCode}); assert.equal(ok.status, 200); const e = (await ok.json()).entry;
+    assert.equal(e.email, 'ex@example.com'); assert.equal(e.city, 'Austin'); assert.equal(e.del, undefined); assert.ok(await env.WAITLIST.get('wl:ex@example.com') !== null, 'export must not delete'); });
   await t('worker waitlist delete: code shown once, only its hash stored, wrong/missing code 403 and entry kept, right code deletes, signup never overwrites, 12-month expiry', async () => {
     const r = await call('POST', '/waitlist', {email: 'Del@Example.com', variant: 'A'}); assert.equal(r.status, 201); const j = await r.json(); assert.ok(typeof j.deleteCode === 'string' && j.deleteCode.length >= 30);
     const raw = await env.WAITLIST.get('wl:del@example.com'); assert.ok(!raw.includes(j.deleteCode), 'plain code must not be stored'); assert.ok(env.WAITLIST.m.get('wl:del@example.com').exp - clock <= 365 * 24 * 3600 * 1000 + 1);
@@ -171,7 +176,7 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
     const p = rd('privacy.html'); for (const s of ['Operated by pairsim', 'raw DNA file stays on your device', 'waitlist', 'Cloudflare', 'Never traits']) assert.ok(p.includes(s), 'privacy missing: ' + s);
     assert.ok(!/@gmail|@outlook/i.test(p + rd('index.html') + rd('pair-simulator.html'))); });
   await t('privacy page: delete form posts only to the Worker, states 12-month retention, no external scripts; waitlist UI shows the code once', () => {
-    const p = rd('privacy.html'); assert.ok(p.includes('/waitlist/delete') && p.includes('12 months') && p.includes('Delete my waitlist entry'));
+    const p = rd('privacy.html'); assert.ok(p.includes('/waitlist/delete') && p.includes('/waitlist/export') && p.includes('12 months') && p.includes('See or delete my waitlist entry'));
     assert.ok(/connect-src https:\/\/pair-simulator-api\.pairsim\.workers\.dev;/.test(p) && !/<script[^>]+src=/i.test(p));
     const ui = /<script id="ui">([\s\S]*?)<\/script>/.exec(html)[1]; assert.ok(ui.includes('wj.deleteCode') && ui.includes('wj.existing')); });
   await t('landing hero is static: sample card, one CTA to the tool, no script tag', () => {

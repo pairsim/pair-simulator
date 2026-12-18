@@ -40,15 +40,27 @@ a{color:var(--acc)}.small{color:var(--mute);font-size:.9rem}li{margin:.3em 0}inp
 <li>If you lose the code we cannot verify who you are from our side. A support mailbox for that case will be added to this page.</li>
 </ul>
 
-<h2 id="delete">Delete my waitlist entry</h2>
+<h2 id="delete">See or delete my waitlist entry</h2>
 <p class="small">Enter the email you signed up with and the delete code the page showed you.</p>
 <input id="de" type="email" placeholder="Email" autocomplete="email">
 <input id="dc" type="text" placeholder="Delete code" autocomplete="off">
 <p><button id="dgo" type="button">Delete my entry</button></p>
+<p><button id="dex" type="button">Show what you hold about me</button></p>
 <p class="small" id="dst" aria-live="polite"></p>
+<pre class="small" id="dout" style="white-space:pre-wrap"></pre>
 <script>
 (function () {
   var api = document.querySelector('meta[name="ps-api"]').content.replace(/\/+$/, ''), st = document.getElementById('dst');
+  document.getElementById('dex').addEventListener('click', async function () {
+    var email = document.getElementById('de').value.trim(), code = document.getElementById('dc').value.trim(), out = document.getElementById('dout');
+    out.textContent = '';
+    if (!email || !code) { st.textContent = 'Enter both the email and the code.'; return; }
+    try {
+      var r = await fetch(api + '/waitlist/export', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email: email, code: code})});
+      if (r.status === 200) { var j = await r.json(); st.textContent = 'This is everything stored for that email:'; out.textContent = JSON.stringify(j.entry, null, 2); }
+      else st.textContent = r.status === 429 ? 'Too many requests. Try again in a minute.' : 'That email and code do not match an entry.';
+    } catch (e) { st.textContent = 'Could not reach the server. Try again.'; }
+  });
   document.getElementById('dgo').addEventListener('click', async function () {
     var email = document.getElementById('de').value.trim(), code = document.getElementById('dc').value.trim();
     if (!email || !code) { st.textContent = 'Enter both the email and the code.'; return; }
