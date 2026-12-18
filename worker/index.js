@@ -41,7 +41,7 @@ export default {
         const id = decodeURIComponent(path.slice(8));
         return TOKEN.test(id) ? json({ revoked: (await env.REVOKED.get('rv:' + id)) !== null }, 200, cors) : json({ error: 'bad_id' }, 400, cors);
       }
-      if (req.method !== 'POST' || !['/events', '/waitlist', '/waitlist/delete', '/revoke'].includes(path)) return json({ error: 'not_found' }, 404, cors);
+      if (req.method !== 'POST' || !['/events', '/waitlist', '/waitlist/delete', '/waitlist/export', '/revoke'].includes(path)) return json({ error: 'not_found' }, 404, cors);
       const text = await req.text();
       if (text.length > MAX_BODY) return json({ error: 'too_large' }, 413, cors);
       let b; try { b = JSON.parse(text); } catch { return json({ error: 'bad_json' }, 400, cors); }
@@ -59,6 +59,14 @@ export default {
         w.del = await linkIdFor(code);
         await env.WAITLIST.put(key, JSON.stringify(w), { expirationTtl: RETAIN });   // entries expire after 12 months
         return json({ ok: true, deleteCode: code }, 201, cors);
+      }
+      if (path === '/waitlist/export') {
+        const email = String((b && b.email) || '').trim().toLowerCase(), code = (b && b.code);
+        if (email.length > 254 || typeof code !== 'string' || code.length > 64) return json({ error: 'forbidden' }, 403, cors);
+        let rec = null; try { rec = JSON.parse(await env.WAITLIST.get('wl:' + email)); } catch { rec = null; }
+        if (!rec || !rec.del || (await linkIdFor(code)) !== rec.del) return json({ error: 'forbidden' }, 403, cors);
+        const { del, ...entry } = rec;   // everything we hold about this email, minus the code hash
+        return json({ ok: true, entry }, 200, cors);
       }
       if (path === '/waitlist/delete') {
         const email = String((b && b.email) || '').trim().toLowerCase(), code = (b && b.code), key = 'wl:' + email;
