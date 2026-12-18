@@ -44,7 +44,7 @@ footer{max-width:640px;margin:0 auto;padding:0 18px 48px;font-size:.85rem;color:
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
-<footer><a href="privacy.html">Privacy</a> &middot; <a href="https://github.com/pairsim/pair-simulator" rel="noopener">Source</a> &middot; <a href="https://github.com/pairsim/pair-simulator/blob/main/SECURITY.md" rel="noopener">Security</a> &middot; Operated by pairsim</footer>
+<footer><a href="privacy.html">Privacy</a> &middot; <a href="https://github.com/pairsim/pair-simulator" rel="noopener">Source</a> &middot; <a href="https://github.com/pairsim/pair-simulator/blob/main/SECURITY.md" rel="noopener">Security</a> &middot; <a href="https://github.com/pairsim/pair-simulator/issues/new?template=result-error.md" rel="noopener">Report an error</a> &middot; Operated by pairsim</footer>
 
 <script id="core">
 /* ===== CORE: pure logic, no DOM. Tested by test/test.js ===== */
@@ -699,6 +699,7 @@ function showCompare() {
     nodes.push(el('div', {class: 'card'}, [el('strong', {text: 'Height'}), el('p', {class: 'small', text: 'Based on the two heights you entered. Self-reported heights run a little high, and the averages used are for US adults, so treat this as a wide guide.'}), goal, out]));
   }
   nodes.push(el('p', {class: 'small', text: 'Eye-colour odds use the published IrisPlex model, which was trained on people of European ancestry and is less reliable for others. All odds are estimates, not diagnoses or predictions. Traits depend on many genes and on ancestry. Not medical advice.'}));
+  nodes.push(el('p', {class: 'small'}, ['Looks wrong? ', el('a', {href: 'https://github.com/pairsim/pair-simulator/issues/new?template=result-error.md', rel: 'noopener', text: 'Report an error'}), ' (public page: never paste your DNA data).']));
   nodes.push(waitlistCard()); mount(nodes);
 }
 function waitlistCard() {
