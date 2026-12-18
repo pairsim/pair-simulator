@@ -17,3 +17,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: node test/test.js
+      - run: node test/traits.test.js
