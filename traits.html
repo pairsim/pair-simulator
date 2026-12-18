@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pair Simulator: traits and how the odds are worked out</title>
+<style>
+:root{--bg:#faf7f2;--ink:#1f2430;--mute:#5d6472;--card:#fff;--line:#e6e0d6;--acc:#2f6f62;--acc2:#d9efe9;--warn:#8a4b00}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:680px;margin:0 auto;padding:28px 18px 80px}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.15rem;margin:.2em 0}
+.sub,.small{color:var(--mute);font-size:.9rem}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.card.pinned{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+input[type=file],input[type=text]{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}label{display:block;font-weight:600;margin:10px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:200px}.note{background:var(--acc2);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:#fff3e0;color:var(--warn);margin-left:6px}
+.bar{display:flex;height:20px;border-radius:6px;overflow:hidden;margin:6px 0;background:#eee}.bar span{font-size:.7rem;color:#fff;text-align:center;line-height:20px;overflow:hidden;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.78rem}th,td{border-bottom:1px solid var(--line);padding:3px 5px;text-align:left;word-break:break-word}
+details{margin-top:10px}summary{cursor:pointer;color:var(--acc);font-weight:600}.hide{display:none}pre{white-space:pre-wrap;background:#f0ece4;padding:8px;border-radius:8px;font-size:.78rem}
+footer{max-width:680px;margin:0 auto;padding:0 18px 48px;font-size:.85rem;color:var(--mute)}footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Traits and how the odds are worked out</h1>
+<p class="sub">Add two raw DNA files and pick up to 3 traits to pin. Everything runs in this page; the files are never sent anywhere (this page makes no network requests). Estimates only, not medical advice.</p>
+<div class="card">
+  <div class="row"><div><label for="fa">Your raw file</label><input id="fa" type="file" accept=".txt,.csv,.gz,.zip"></div>
+  <div><label for="fb">Their raw file</label><input id="fb" type="file" accept=".txt,.csv,.gz,.zip"></div></div>
+  <div class="row"><div><label for="ha">Your height (optional)</label><input id="ha" type="text" placeholder="e.g. 178 cm or 5'10&quot;"></div>
+  <div><label for="hb">Their height (optional)</label><input id="hb" type="text" placeholder="e.g. 165 cm"></div></div>
+  <div class="row"><div><label for="sa">You are (for the height chart)</label><select id="sa"><option value="m">male chart</option><option value="f">female chart</option></select></div>
+  <div><label for="sb">They are</label><select id="sb"><option value="f">female chart</option><option value="m">male chart</option></select></div></div>
+  <p><button id="go" type="button">Show traits</button> <button id="sample" type="button" class="ghost">Try the sample files</button></p>
+  <p class="small" id="msg" aria-live="polite"></p>
+</div>
+<div id="out"></div>
+</main>
+<footer><a href="privacy.html">Privacy</a> &middot; <a href="https://github.com/pairsim/pair-simulator" rel="noopener">Source</a> &middot; Operated by pairsim</footer>
+<script src="traits-core.js"></script>
+<script src="traits-logic.js"></script>
+<script src="traits-ui.js"></script>
+</body>
+</html>
