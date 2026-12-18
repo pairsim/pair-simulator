@@ -1,0 +1,22 @@
+# NOT deployed. Before `npx wrangler deploy`:
+#   npx wrangler kv namespace create WAITLIST   -> paste id below
+#   npx wrangler kv namespace create REVOKED    -> paste id below
+# Do not enable request logging of bodies. The code never reads or stores IP addresses.
+name = "pair-simulator-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://REPLACE-WITH-YOUR-PAGE-ORIGIN"   # exact origin of the hosted page, no trailing slash
+
+[[kv_namespaces]]
+binding = "WAITLIST"
+id = "REPLACE_WITH_WAITLIST_KV_ID"
+
+[[kv_namespaces]]
+binding = "REVOKED"
+id = "REPLACE_WITH_REVOKED_KV_ID"
+
+[[analytics_engine_datasets]]
+binding = "EVENTS"
+dataset = "pair_simulator_events"
