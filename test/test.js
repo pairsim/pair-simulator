@@ -140,5 +140,28 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
   await t('modifier GRCh37 coordinate fallback + irisMeasured badge count', async () => {
     const r = await PS.analyzeBytes(enc(body(['# 23andMe', '# build 37.1', 'rs12913832\t15\t28365618\tAA', 'x1\t15\t28230318\tCC', 'rs12896399\t14\t92773663\tGT', 'x2\t11\t89011046\tAG', 'rs12203592\t6\t396321\tCC'])));
     assert.equal(r.coordUsed, 2); assert.equal(PS.irisMeasured(r.genos), 5); assert.equal(r.genos.rs16891982, null); assert.equal(r.genos.rs1800407, 'CC'); });
+  await t('sample file parses locally: 23andMe, build 37, all 6 eye markers, core traits called', async () => {
+    const r = await PS.analyzeBytes(enc(PS.SAMPLE_TEXT)); assert.equal(r.vendor, '23andme'); assert.equal(r.build, 37);
+    assert.equal(PS.irisMeasured(r.genos), 6); assert.ok(r.genos.eye && r.genos.earwax && r.genos.lactose); assert.equal(r.bucket, '>90'); });
+  const root = p => path.join(__dirname, '..', p), rd = p => fs.readFileSync(root(p), 'utf8');
+  await t('both pages: OG/Twitter tags with absolute https image, footer links privacy, no external scripts or pixels', () => {
+    for (const f of ['pair-simulator.html', 'index.html']) {
+      const h = rd(f);
+      for (const k of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) assert.ok(h.includes(k), f + ' missing ' + k);
+      assert.ok(/property="og:image" content="https:\/\/pairsim\.github\.io\/pair-simulator\/og\.png"/.test(h), f + ' og:image not absolute https');
+      assert.ok(h.includes('href="privacy.html"'), f + ' footer lacks privacy link');
+      assert.ok(!/<script[^>]+src=/i.test(h) && !/<img[^>]+src="http/i.test(h), f + ' loads external resources');
+      assert.ok(/Content-Security-Policy/.test(h));
+    } });
+  await t('og.png is a 1200x630 PNG; privacy page names the operator and states what is stored', () => {
+    const b = fs.readFileSync(root('og.png')); assert.equal(b.slice(1, 4).toString(), 'PNG'); assert.equal(b.readUInt32BE(16), 1200); assert.equal(b.readUInt32BE(20), 630);
+    const p = rd('privacy.html'); for (const s of ['Operated by pairsim', 'raw DNA file stays on your device', 'waitlist', 'Cloudflare', 'Never traits']) assert.ok(p.includes(s), 'privacy missing: ' + s);
+    assert.ok(!/@gmail|@outlook/i.test(p + rd('index.html') + rd('pair-simulator.html'))); });
+  await t('landing hero is static: sample card, one CTA to the tool, no script tag', () => {
+    const h = rd('index.html'); assert.ok(!/<script/i.test(h)); assert.ok(h.includes('href="pair-simulator.html"')); assert.ok(h.includes('synthetic couple')); assert.ok(/measured eye markers/.test(h)); assert.ok(h.includes('rs4988235')); });
+  await t('page wiring: sample button never tracks file_parsed, share image has no genotype strings, lactase note present', () => {
+    const ui = /<script id="ui">([\s\S]*?)<\/script>/.exec(html)[1];
+    assert.ok(/if \(!usedSample\) track\('file_parsed'/.test(ui)); assert.ok(ui.includes('LACT_NOTE'));
+    const sc = /async function saveCard[\s\S]*?\r?\n}\r?\n/.exec(ui)[0]; assert.ok(!/genos|\.eye\b|\.earwax|\.lactose/.test(sc), 'saveCard must only take display lines'); });
   console.log(`\n${pass} passed${process.exitCode ? ', SOME FAILED' : ''}`);
 })();

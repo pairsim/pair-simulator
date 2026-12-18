@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Privacy: Pair Simulator</title>
+<style>
+:root{--bg:#faf7f2;--ink:#1f2430;--mute:#5d6472;--acc:#2f6f62}
+body{margin:0;font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:680px;margin:0 auto;padding:28px 18px 60px}h1{font-size:1.8rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.6em 0 .3em}
+a{color:var(--acc)}.small{color:var(--mute);font-size:.9rem}li{margin:.3em 0}
+</style></head><body><main>
+<p><a href="index.html">&larr; Pair Simulator</a></p>
+<h1>Privacy</h1>
+<p class="small">Operated by pairsim. Last updated 2026-12-18. This is a plain-language description of what the tool does, not a contract.</p>
+
+<h2>Your raw DNA file stays on your device</h2>
+<p>The page reads your file in your browser and keeps only the few results it needs (a handful of eye-colour, earwax and milk-digestion markers) in memory. The file is never uploaded, and nothing is saved to your browser storage or cookies. Close the tab and it is gone.</p>
+
+<h2>What leaves your device</h2>
+<ul>
+<li><strong>A share link, only if you create one.</strong> The link holds your derived result, encrypted, plus the key, in the part of the address after the <code>#</code>. Browsers do not send that part to servers. Anyone who has the full link can open your result, so send it only to the person you mean. Revoking a link stops it opening on this page; it cannot un-share a copy someone already has. Links expire after 7 days.</li>
+<li><strong>Anonymous usage events, only if the optional backend is switched on.</strong> Event names such as "result viewed" with a random per-visit id and a few coarse labels (for example file vendor and a coverage bucket). Never traits, genotypes, heights, names or free text. Our code does not store IP addresses.</li>
+<li><strong>The waitlist, only if you submit it.</strong> Your email, an optional city, and the self-description fields you choose (gender, relationship status, age range). We use them only to tell you when the app opens in your city, or when fuller reports are ready.</li>
+</ul>
+
+<h2>Genetic and consumer health data</h2>
+<p>We do not collect, store, sell or share your genetic data or other consumer health data on our servers. Trait results are computed on your device. The only copy that can leave it is the encrypted share link you choose to create, which we cannot read. The waitlist does not ask about health.</p>
+
+<h2>Services we rely on</h2>
+<ul>
+<li>GitHub Pages serves this page, so GitHub sees ordinary web requests under its own policies.</li>
+<li>If the backend is on, it runs on Cloudflare, which handles network traffic (including IP addresses, for example for rate limiting) under its own policies.</li>
+</ul>
+
+<h2>Your choices</h2>
+<ul>
+<li>Do not create a link, and nothing about your result leaves the page.</li>
+<li>The waitlist is optional. Before it opens we will publish a private way to ask for your entry to be deleted. Until then, please do not submit it if you would want that option.</li>
+</ul>
+
+<h2>Not medical advice</h2>
+<p>Odds are estimates from published models and depend on ancestry. They are not diagnoses or predictions.</p>
+
+<h2>Security issues</h2>
+<p>Report privately through the <a href="https://github.com/pairsim/pair-simulator/security" rel="noopener">repository's Security tab</a>. Source code: <a href="https://github.com/pairsim/pair-simulator" rel="noopener">github.com/pairsim/pair-simulator</a>.</p>
+</main></body></html>
