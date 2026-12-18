@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="ps-api" content="https://pair-simulator-api.pairsim.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://pair-simulator-api.pairsim.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Privacy: Pair Simulator</title>
 <style>
 :root{--bg:#faf7f2;--ink:#1f2430;--mute:#5d6472;--acc:#2f6f62}
 body{margin:0;font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:680px;margin:0 auto;padding:28px 18px 60px}h1{font-size:1.8rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.6em 0 .3em}
-a{color:var(--acc)}.small{color:var(--mute);font-size:.9rem}li{margin:.3em 0}
+a{color:var(--acc)}.small{color:var(--mute);font-size:.9rem}li{margin:.3em 0}input{font:inherit;padding:8px;border:1px solid #e6e0d6;border-radius:8px;width:100%;margin:4px 0}button{font:inherit;background:#2f6f62;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
 </style></head><body><main>
 <p><a href="index.html">&larr; Pair Simulator</a></p>
 <h1>Privacy</h1>
@@ -35,8 +36,29 @@ a{color:var(--acc)}.small{color:var(--mute);font-size:.9rem}li{margin:.3em 0}
 <h2>Your choices</h2>
 <ul>
 <li>Do not create a link, and nothing about your result leaves the page.</li>
-<li>The waitlist is optional. Before it opens we will publish a private way to ask for your entry to be deleted. Until then, please do not submit it if you would want that option.</li>
+<li>The waitlist is optional. When you join, the page shows you a delete code once. Save it: it is the only way we can confirm an entry is yours, and we keep only a scrambled copy of it. Waitlist entries are removed automatically 12 months after signup, or earlier when you delete them below.</li>
+<li>If you lose the code we cannot verify who you are from our side. A support mailbox for that case will be added to this page.</li>
 </ul>
+
+<h2 id="delete">Delete my waitlist entry</h2>
+<p class="small">Enter the email you signed up with and the delete code the page showed you.</p>
+<input id="de" type="email" placeholder="Email" autocomplete="email">
+<input id="dc" type="text" placeholder="Delete code" autocomplete="off">
+<p><button id="dgo" type="button">Delete my entry</button></p>
+<p class="small" id="dst" aria-live="polite"></p>
+<script>
+(function () {
+  var api = document.querySelector('meta[name="ps-api"]').content.replace(/\/+$/, ''), st = document.getElementById('dst');
+  document.getElementById('dgo').addEventListener('click', async function () {
+    var email = document.getElementById('de').value.trim(), code = document.getElementById('dc').value.trim();
+    if (!email || !code) { st.textContent = 'Enter both the email and the code.'; return; }
+    try {
+      var r = await fetch(api + '/waitlist/delete', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email: email, code: code})});
+      st.textContent = r.status === 200 ? 'Deleted. That entry is gone.' : r.status === 429 ? 'Too many requests. Try again in a minute.' : 'That email and code do not match an entry.';
+    } catch (e) { st.textContent = 'Could not reach the server. Try again.'; }
+  });
+})();
+</script>
 
 <h2>Not medical advice</h2>
 <p>Odds are estimates from published models and depend on ancestry. They are not diagnoses or predictions.</p>

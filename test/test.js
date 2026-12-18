@@ -89,7 +89,7 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
   // ---- Worker ----
   const W = await import(require('url').pathToFileURL(path.join(__dirname, '..', 'worker', 'index.js')).href);
   let clock = 1e12; const realNow = Date.now; Date.now = () => clock;
-  const kv = () => { const m = new Map(); return {m, async put(k, v, o) { m.set(k, {v, exp: o && o.expirationTtl ? clock + o.expirationTtl * 1000 : Infinity}); }, async get(k) { const e = m.get(k); return e && e.exp > clock ? e.v : null; }}; };
+  const kv = () => { const m = new Map(); return {m, async delete(k) { m.delete(k); }, async put(k, v, o) { m.set(k, {v, exp: o && o.expirationTtl ? clock + o.expirationTtl * 1000 : Infinity}); }, async get(k) { const e = m.get(k); return e && e.exp > clock ? e.v : null; }}; };
   const env = {WAITLIST: kv(), REVOKED: kv(), EVENTS: {pts: [], writeDataPoint(p) { this.pts.push(p); }}, ALLOWED_ORIGIN: 'https://x.example'};
   const call = (method, p, body) => W.default.fetch(new Request('https://w.example' + p, {method, body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body))}), env);
   const SID = 'abcDEF123456';
@@ -102,9 +102,17 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
   await t('worker event names match the page allowlist', () => { assert.deepEqual(Object.keys(W.EVENTS).sort(), Object.keys(PS.EVENTS).sort()); });
   await t('worker /waitlist stores only the allowed fields', async () => {
     const r = await call('POST', '/waitlist', {email: ' Pat@Example.com ', city: 'St. Louis', gender_self_id: 'f', attribution: 'share', status: 'single', variant: 'B', genotype: 'AG', height: 170, free: 'hi'});
-    assert.equal(r.status, 201); const v = JSON.parse(await env.WAITLIST.get('wl:pat@example.com')); assert.deepEqual(Object.keys(v).sort(), ['at', 'attribution', 'city', 'email', 'gender', 'status', 'variant']); assert.equal(v.gender, 'f'); assert.equal(v.attribution, 'share'); assert.equal(v.status, 'single');
+    assert.equal(r.status, 201); const v = JSON.parse(await env.WAITLIST.get('wl:pat@example.com')); assert.deepEqual(Object.keys(v).sort(), ['at', 'attribution', 'city', 'del', 'email', 'gender', 'status', 'variant']); assert.equal(v.gender, 'f'); assert.equal(v.attribution, 'share'); assert.equal(v.status, 'single');
     assert.equal((await call('POST', '/waitlist', {email: 'nope', variant: 'A'})).status, 400);
     await call('POST', '/waitlist', {email: 'q@example.com', city: '<script>', gender_self_id: 'zzz', attribution: 'x', variant: 'A'}); const q = JSON.parse(await env.WAITLIST.get('wl:q@example.com')); assert.equal(q.city, ''); assert.equal(q.gender, 'undisclosed'); assert.equal(q.attribution, 'seed'); });
+  await t('worker waitlist delete: code shown once, only its hash stored, wrong/missing code 403 and entry kept, right code deletes, signup never overwrites, 12-month expiry', async () => {
+    const r = await call('POST', '/waitlist', {email: 'Del@Example.com', variant: 'A'}); assert.equal(r.status, 201); const j = await r.json(); assert.ok(typeof j.deleteCode === 'string' && j.deleteCode.length >= 30);
+    const raw = await env.WAITLIST.get('wl:del@example.com'); assert.ok(!raw.includes(j.deleteCode), 'plain code must not be stored'); assert.ok(env.WAITLIST.m.get('wl:del@example.com').exp - clock <= 365 * 24 * 3600 * 1000 + 1);
+    assert.equal((await call('POST', '/waitlist/delete', {email: 'del@example.com', code: 'x'.repeat(32)})).status, 403); assert.equal((await call('POST', '/waitlist/delete', {email: 'nobody@example.com', code: j.deleteCode})).status, 403); assert.equal((await call('POST', '/waitlist/delete', {email: 'del@example.com'})).status, 403);
+    assert.ok(await env.WAITLIST.get('wl:del@example.com'));
+    const again = await call('POST', '/waitlist', {email: 'del@example.com', variant: 'B', city: 'Elsewhere'}); const aj = await again.json(); assert.equal(again.status, 200); assert.equal(aj.existing, true); assert.equal(aj.deleteCode, undefined); assert.equal(await env.WAITLIST.get('wl:del@example.com'), raw);
+    const ok = await call('POST', '/waitlist/delete', {email: ' DEL@example.com ', code: j.deleteCode}); assert.equal(ok.status, 200); assert.equal(await env.WAITLIST.get('wl:del@example.com'), null);
+    assert.equal((await call('POST', '/waitlist/delete', {email: 'del@example.com', code: j.deleteCode})).status, 403); });
   await t('worker revoke: token-derived id, wrong token refused, 7-day TTL, nothing else stored', async () => {
     const tok = PS.b64u(new Uint8Array(32).map((_, i) => i * 7 + 1)), id = await PS.linkIdFor(tok), other = PS.b64u(new Uint8Array(32).map((_, i) => i + 9));
     assert.equal(id, await W.linkIdFor(tok)); assert.equal(id.length, 22); assert.deepEqual(await (await call('GET', '/revoke/' + id)).json(), {revoked: false});
@@ -162,6 +170,10 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
     const b = fs.readFileSync(root('og.png')); assert.equal(b.slice(1, 4).toString(), 'PNG'); assert.equal(b.readUInt32BE(16), 1200); assert.equal(b.readUInt32BE(20), 630);
     const p = rd('privacy.html'); for (const s of ['Operated by pairsim', 'raw DNA file stays on your device', 'waitlist', 'Cloudflare', 'Never traits']) assert.ok(p.includes(s), 'privacy missing: ' + s);
     assert.ok(!/@gmail|@outlook/i.test(p + rd('index.html') + rd('pair-simulator.html'))); });
+  await t('privacy page: delete form posts only to the Worker, states 12-month retention, no external scripts; waitlist UI shows the code once', () => {
+    const p = rd('privacy.html'); assert.ok(p.includes('/waitlist/delete') && p.includes('12 months') && p.includes('Delete my waitlist entry'));
+    assert.ok(/connect-src https:\/\/pair-simulator-api\.pairsim\.workers\.dev;/.test(p) && !/<script[^>]+src=/i.test(p));
+    const ui = /<script id="ui">([\s\S]*?)<\/script>/.exec(html)[1]; assert.ok(ui.includes('wj.deleteCode') && ui.includes('wj.existing')); });
   await t('landing hero is static: sample card, one CTA to the tool, no script tag', () => {
     const h = rd('index.html'); assert.ok(!/<script/i.test(h)); assert.ok(h.includes('href="pair-simulator.html"')); assert.ok(h.includes('synthetic couple')); assert.ok(/measured eye markers/.test(h)); assert.ok(h.includes('rs4988235')); });
   await t('page wiring: sample button never tracks file_parsed, share image has no genotype strings, lactase note present', () => {
