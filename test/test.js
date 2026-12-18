@@ -124,7 +124,7 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
   await t('worker CORS + unknown routes', async () => { const o = await call('OPTIONS', '/events'); assert.equal(o.status, 204); assert.equal(o.headers.get('access-control-allow-origin'), 'https://x.example'); assert.equal((await call('GET', '/events')).status, 404); assert.equal((await call('POST', '/nope', {})).status, 404); });
   Date.now = realNow;
   await t('page wiring: ps-api meta, https-only, endpoints, no pixels', () => {
-    assert(/<meta name="ps-api" content="">/.test(html)); assert(/\^https:/.test(html)); assert(html.includes("'/revoke'") || html.includes("apiBase + '/revoke'")); assert(!/facebook|fbq|gtag|tiktok|analytics\.js/i.test(html)); });
+    assert(/<meta name="ps-api" content="(https:\/\/pair-simulator-api\.pairsim\.workers\.dev)?">/.test(html)); assert(/\^https:/.test(html)); assert(html.includes("'/revoke'") || html.includes("apiBase + '/revoke'")); assert(!/facebook|fbq|gtag|tiktok|analytics\.js/i.test(html)); });
 
   // ---- IrisPlex ----
   await t('IrisPlex reproduces 15 recorded HIrisPlex-S webtool answers (fixture) within 0.002', () => {
