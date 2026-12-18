@@ -176,7 +176,7 @@ const MYH = body(['##fileformat=MyHeritage', '# MyHeritage DNA raw data.', 'RSID
     const p = rd('privacy.html'); for (const s of ['Operated by pairsim', 'raw DNA file stays on your device', 'waitlist', 'Cloudflare', 'Never traits']) assert.ok(p.includes(s), 'privacy missing: ' + s);
     assert.ok(!/@gmail|@outlook/i.test(p + rd('index.html') + rd('pair-simulator.html'))); });
   await t('privacy page: delete form posts only to the Worker, states 12-month retention, no external scripts; waitlist UI shows the code once', () => {
-    const p = rd('privacy.html'); assert.ok(p.includes('/waitlist/delete') && p.includes('/waitlist/export') && p.includes('12 months') && p.includes('See or delete my waitlist entry'));
+    const p = rd('privacy.html'); assert.ok(p.includes('/waitlist/delete') && p.includes('/waitlist/export') && p.includes('12 months') && p.includes('See or delete my waitlist entry')) && p.includes('Check it yourself') && p.includes('Network');
     assert.ok(/connect-src https:\/\/pair-simulator-api\.pairsim\.workers\.dev;/.test(p) && !/<script[^>]+src=/i.test(p));
     const ui = /<script id="ui">([\s\S]*?)<\/script>/.exec(html)[1]; assert.ok(ui.includes('wj.deleteCode') && ui.includes('wj.existing')); });
   await t('landing hero is static: sample card, one CTA to the tool, no script tag', () => {
