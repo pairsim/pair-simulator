@@ -22,3 +22,7 @@ Open `pair-simulator.html` in a browser. Sharing needs https (or localhost).
 - All odds are estimates and depend on ancestry.
 
 See `PRECOMMIT.md` for the pass/fail rule written before the first test. `worker/` holds the optional Cloudflare Worker (not deployed by default).
+
+## License
+
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can read, run and study it and use it for noncommercial purposes; building a competing commercial product from it is not permitted. For other uses, open an issue.
