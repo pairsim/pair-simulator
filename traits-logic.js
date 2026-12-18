@@ -13,7 +13,7 @@ var GENE = {rs12913832: 'HERC2', rs1800407: 'OCA2', rs12896399: 'SLC24A4', rs168
 // PMIDs below were each checked against NCBI PubMed (title read) on 2026-12-18. null = could not be found/verified.
 var CITE = {
   eye: [{pmid: 17952075, text: 'Sulem 2007, Nat Genet: hair, eye and skin pigmentation in Europeans'}, {pmid: null, text: 'IrisPlex (Walsh 2011) and Liu 2009: PubMed id not verified'}],
-  earwax: [{pmid: 16444273, text: 'Yoshiura 2006, Nat Genet: ABCC11 538G>A (rs17822931); AA = dry, GA and GG = wet. ABCC11 is read on the opposite strand, so on the plus-strand letters this page uses, T = dry (dbSNP reference allele is C, matching the paper\'s 538G). Direction checked 2026-12-18.'}],
+  earwax: [{pmid: 16444273, text: 'Yoshiura 2006, Nat Genet: ABCC11 538G>A (rs17822931); A/A = dry, G/A and G/G = wet. ABCC11 is read on the opposite strand, so on the plus-strand letters this page uses, T = dry (dbSNP reference allele is C, matching the paper\'s 538G). Direction checked 2026-12-18.'}],
   lactose: [{pmid: 11788828, text: 'Enattah 2002, Nat Genet: variant associated with adult-type hypolactasia (European; other variants exist elsewhere)'}],
   hairthick: [{pmid: 23415220, text: 'Kamberov 2013, Cell: EDAR 370A variant and hair/other traits (mouse model)'}],
   haircurl: [{pmid: 19896111, text: 'Medland 2009, Am J Hum Genet: TCHH variants and straight hair in Europeans'}],
