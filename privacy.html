@@ -24,6 +24,16 @@ a{color:var(--acc)}.small{color:var(--mute);font-size:.9rem}li{margin:.3em 0}inp
 <li><strong>The waitlist, only if you submit it.</strong> Your email, an optional city, and the self-description fields you choose (gender, relationship status, age range). We use them only to tell you when the app opens in your city, or when fuller reports are ready.</li>
 </ul>
 
+<h2 id="verify">Check it yourself</h2>
+<p>You do not have to take our word for it. In about a minute you can watch what the page sends:</p>
+<ol>
+<li>Open the tool in Chrome, Edge or Firefox on a computer and press F12 (on a Mac: Option+Command+I). Click the <b>Network</b> tab.</li>
+<li>Click the bin or "clear" icon so the list is empty, then load a raw DNA file into the tool.</li>
+<li>Look at the list. You will see small requests to our Worker (the address ending in workers.dev) that carry anonymous event names such as "file parsed" and a few coarse labels. Click one and open <b>Payload</b>: there is no file, no genotype and no trait in it. Your file itself never appears as a request.</li>
+<li>The <a href="traits.html">traits page</a> makes no network requests at all: its security policy blocks them, so the Network tab stays empty while you use it.</li>
+</ol>
+<p class="small">Phones have no built-in network tab; do this on a computer. The page source is also readable with "View page source" and on GitHub.</p>
+
 <h2>Genetic and consumer health data</h2>
 <p>We do not collect, store, sell or share your genetic data or other consumer health data on our servers. Trait results are computed on your device. The only copy that can leave it is the encrypted share link you choose to create, which we cannot read. The waitlist does not ask about health.</p>
 
