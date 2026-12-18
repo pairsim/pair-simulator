@@ -473,7 +473,7 @@ function ageGate(next) {
     el('p', {class: 'small', text: 'This tool shows inherited-trait odds for adults. We do not collect your date of birth.'}), go])]);
 }
 function privacyNote() {
-  return el('p', {class: 'note', text: 'Your raw file never leaves your device. It is read in this page and discarded. Nothing about your traits is sent to us. The only thing that leaves is the encrypted link you choose to share, and anyone who has the full link can open the sender\'s result, so send it only to the person you mean.'});
+  return el('p', {class: 'note', text: 'Your raw file never leaves your device. It is read in this page and discarded. Nothing about your traits is sent to us. The only thing that leaves is the encrypted link you choose to share, and anyone who has the full link can open the sender\'s result, so send it only to the person you mean. Operated by pairsim (github.com/pairsim).'});
 }
 function home() {
   var c = COPY[variant];
@@ -655,8 +655,10 @@ function waitlistCard() {
   var city = el('input', {placeholder: 'City (optional)', maxlength: '40', autocomplete: 'address-level2'});
   var rel = el('select', {}, [['undisclosed', 'Relationship status (optional)'], ['single', 'Single'], ['partnered', 'Partnered']].map(function (o) { return el('option', {value: o[0], text: o[1]}); }));
   var st = el('p', {class: 'small'}), go = el('button', {text: 'Join the waitlist'});
+  var hp = el('input', {type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', style: 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0'}), shownAt = Date.now();
   go.addEventListener('click', async function () {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)) { st.textContent = 'Enter a valid email.'; return; }
+    if (hp.value || Date.now() - shownAt < 2500) { st.textContent = 'You are on the list.'; go.disabled = true; return; }   // bot traps: filled honeypot or instant submit; sends nothing
     if (!CONFIG.waitlistEndpoint) { st.textContent = 'Waitlist is not connected in this build, so nothing was sent.'; return; }
     try {
       await fetch(CONFIG.waitlistEndpoint, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email: email.value, city: city.value, gender_self_id: g.value, status: rel.value, attribution: depth > 0 ? 'share' : 'seed', variant: variant})});
@@ -669,7 +671,7 @@ function waitlistCard() {
     else if (rel.value === 'partnered') { title.textContent = 'Get notified when full reports drop'; blurb.textContent = 'One email when the fuller multi-trait reports are ready. No dating features for you unless you ask.'; go.textContent = 'Notify me'; city.classList.add('hide'); city.value = ''; }
     else { title.textContent = 'Coming soon: a free-to-chat dating app'; go.textContent = 'Join the waitlist'; city.classList.remove('hide'); }
   });
-  return el('div', {class: 'card'}, [title, blurb, email, city, g, rel, a, go, st]);
+  return el('div', {class: 'card'}, [title, blurb, email, hp, city, g, rel, a, go, st]);
 }
 
 async function boot() {
